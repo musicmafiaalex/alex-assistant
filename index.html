@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ALEX – Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0e1d30;--line:#1c3856;--cyan:#54c8ff;--muted:#9db2c8;--white:#edf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#123454 0,#07111f 52%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--white);min-height:100vh}
+main{max-width:720px;margin:auto;padding:24px 16px 40px}.top{text-align:center;padding:18px 0 12px}.eyebrow{letter-spacing:.28em;color:var(--cyan);font-size:11px}.logo{font-size:36px;letter-spacing:.3em;margin:8px 0;color:#bceaff;text-shadow:0 0 22px #36aaff}.sub{color:var(--muted);font-size:13px}
+.orbwrap{display:flex;justify-content:center;margin:22px 0}.orb{width:164px;height:164px;border-radius:50%;border:1px solid #4dbfff;background:radial-gradient(circle at 50% 45%,#1a5b87 0,#103452 36%,#081727 70%);box-shadow:0 0 22px #168bd766,inset 0 0 26px #2bb8ff44;display:grid;place-items:center;position:relative}.orb:before,.orb:after{content:"";position:absolute;border:1px solid #42baff66;border-radius:50%;inset:-10px}.orb:after{inset:-19px;border-color:#42baff33}.orb.listening{animation:pulse 1.1s infinite}.mic{font-size:46px}
+@keyframes pulse{50%{box-shadow:0 0 44px #27baffaa,inset 0 0 35px #2bb8ff77;transform:scale(1.035)}}
+button,input{font:inherit}button{border:1px solid var(--line);background:#102944;color:var(--white);border-radius:14px;padding:13px 16px;cursor:pointer}button.primary{background:linear-gradient(135deg,#087db9,#14517e);border-color:#48bfff;font-weight:700}.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.status{text-align:center;color:var(--cyan);font-size:13px;min-height:22px;margin:12px 0}
+.card{background:#0b1a2bd9;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 30px #0002}.card h2{font-size:16px;margin:0 0 12px}.chat{height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{padding:11px 13px;border-radius:14px;max-width:90%;line-height:1.45;font-size:14px;white-space:pre-wrap}.alex{background:#102d47;border:1px solid #1d5275;align-self:flex-start}.you{background:#174c70;align-self:flex-end}.row{display:flex;gap:8px}.row input{min-width:0;flex:1;background:#071522;border:1px solid var(--line);border-radius:12px;padding:12px;color:white}.small{font-size:12px;color:var(--muted);line-height:1.5}.tasks{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #1a3048}.tasks:last-child{border:0}.tasks span{flex:1;font-size:14px}.tasks button{padding:7px 10px;font-size:12px}.pill{display:inline-block;border:1px solid #2a587a;border-radius:99px;padding:5px 9px;color:#a9dcfa;font-size:11px;margin:2px}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="eyebrow">PERSONAL AI ASSISTANT · PROTOTYPE</div><div class="logo">ALEX</div><div class="sub">Hindi Voice · Local Memory · Work Notes</div></header>
+<div class="orbwrap"><div class="orb" id="orb"><div class="mic">🎙️</div></div></div>
+<div class="controls"><button class="primary" id="listen">🎤 बोलकर बात करें</button><button id="stop">आवाज़ रोकें</button></div>
+<div class="status" id="status">तैयार हूँ। माइक दबाकर बोलें।</div>
+<section class="card"><h2>बातचीत</h2><div class="chat" id="chat"><div class="msg alex">नमस्ते! मैं ALEX का शुरुआती मुफ्त prototype हूँ। आप मुझसे काम नोट करने, कामों की सूची देखने और सेव की गई जानकारी पूछने के लिए बोल सकते हैं।</div></div><div class="row" style="margin-top:12px"><input id="typed" placeholder="यहाँ लिखें…"><button class="primary" id="send">भेजें</button></div></section>
+<section class="card"><h2>काम / रिमाइंडर नोट करें</h2><div class="row"><input id="task" placeholder="जैसे: राहुल से ₹2000 पेमेंट लेना"><button class="primary" id="add">जोड़ें</button></div><div id="tasks" style="margin-top:10px"></div></section>
+<section class="card"><h2>मेरी लोकल मेमोरी</h2><div class="small" id="memory">इस prototype में जो नोट सेव होंगे, वे इसी ब्राउज़र के इस डिवाइस में रहेंगे।</div><div class="row" style="margin-top:10px"><input id="note" placeholder="ALEX को याद रखने के लिए कुछ लिखें"><button id="save">याद रखो</button></div></section>
+<section class="card"><h2>यह prototype क्या कर सकता है?</h2><div><span class="pill">Voice input (browser support पर)</span><span class="pill">हिंदी में बोलकर जवाब</span><span class="pill">काम सेव / पूरा</span><span class="pill">लोकल मेमोरी</span></div><p class="small">सीमाएँ: यह अभी पूर्ण AI मॉडल से जुड़ा नहीं है। इसलिए सामान्य ज्ञान के हर सवाल का जवाब नहीं दे सकता, अपने-आप बैकग्राउंड में निगरानी या notification नहीं भेजता, और डेटा Google Sheets / Calendar से sync नहीं होता। iPhone Safari में voice recognition उपलब्ध न हो तो टाइप करके इस्तेमाल करें।</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let tasks=get('alex_tasks',[]),notes=get('alex_notes',[]);
+function say(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=1; speechSynthesis.speak(u)}
+function bubble(t,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
+function render(){ $('tasks').innerHTML=''; if(!tasks.length){$('tasks').textContent='अभी कोई काम सेव नहीं है।';} tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='tasks';let s=document.createElement('span');s.textContent=(t.done?'✓ ':'• ')+t.text;let b=document.createElement('button');b.textContent=t.done?'हटाएँ':'पूरा';b.onclick=()=>{if(t.done)tasks.splice(i,1);else t.done=true;put('alex_tasks',tasks);render()};d.append(s,b);$('tasks').append(d)});$('memory').textContent=notes.length?notes.map((n,i)=>(i+1)+'. '+n).join(' | '):'अभी कोई निजी नोट सेव नहीं है।'}
+function addTask(t){if(!t.trim())return;tasks.push({text:t.trim(),done:false});put('alex_tasks',tasks);render();return 'ठीक है, मैंने यह काम इस फोन के ALEX में सेव कर लिया: '+t}
+function answer(q){let x=q.toLowerCase().trim(),r='';
+if(/काम|task|schedule|शेड्यूल|बाकी/.test(x)){r=tasks.length?'आपके सेव किए हुए काम: '+tasks.filter(t=>!t.done).map(t=>t.text).join('। '):'अभी कोई काम सेव नहीं है।';}
+else if(/याद|memory|क्या पता|नोट/.test(x)){r=notes.length?'मुझे ये बातें याद हैं: '+notes.join('। '):'अभी कोई नोट सेव नहीं है।';}
+else if(/नमस्ते|हेलो|hello|hi/.test(x)){r='नमस्ते! बताइए, आज क्या काम करना है?';}
+else if(/मदद|help|क्या कर/.test(x)){r='आप कह सकते हैं: नया काम जोड़ो, मेरे काम बताओ, या यह बात याद रखो।';}
+else {let m=x.match(/(?:काम जोड़ो|याद दिलाना|remind me|add task)\s*(.*)/i); if(m&&m[1])r=addTask(m[1]);else r='मैंने आपकी बात सुनी। इस शुरुआती prototype में मैं अभी कामों की सूची और सेव किए नोट संभाल सकता हूँ। सामान्य AI जवाबों के लिए बाद में AI सेवा जोड़नी होगी।';}
+bubble(r,'alex');say(r)}
+function submit(q){if(!q.trim())return;bubble(q,'you');answer(q);$('typed').value=''}
+$('send').onclick=()=>submit($('typed').value);$('typed').addEventListener('keydown',e=>{if(e.key==='Enter')submit($('typed').value)});
+$('add').onclick=()=>{let r=addTask($('task').value);if(r){bubble(r,'alex');say(r);$('task').value=''}};
+$('save').onclick=()=>{let n=$('note').value.trim();if(n){notes.push(n);put('alex_notes',notes);$('note').value='';render();bubble('ठीक है, मैंने यह बात इस ब्राउज़र में सेव कर ली।','alex');say('ठीक है, मैंने यह बात याद रख ली।')}};
+render();
+let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>{$('status').textContent='सुन रहा हूँ…';$('orb').classList.add('listening')};rec.onend=()=>{$('status').textContent='तैयार हूँ।';$('orb').classList.remove('listening')};rec.onerror=e=>$('status').textContent='माइक समस्या: '+e.error+'। टाइप करके भी इस्तेमाल कर सकते हैं।';rec.onresult=e=>{let t=e.results[0][0].transcript;submit(t)}}
+$('listen').onclick=()=>{if(!rec){$('status').textContent='इस ब्राउज़र में Voice Input उपलब्ध नहीं है। टाइप करके इस्तेमाल करें।';return}try{rec.start()}catch(e){$('status').textContent='माइक पहले से चालू है।'}};
+$('stop').onclick=()=>{if(rec)rec.stop();if('speechSynthesis'in window)speechSynthesis.cancel();$('status').textContent='आवाज़ रोक दी गई।'};
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
+</script>
+</body></html>
