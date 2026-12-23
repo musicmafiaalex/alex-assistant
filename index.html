@@ -71,7 +71,7 @@ bubble(r,'alex');say(r)}
 function submit(q){if(!q.trim())return;bubble(q,'you');answer(q);$('typed').value=''}
 $('send').onclick=()=>submit($('typed').value);$('typed').addEventListener('keydown',e=>{if(e.key==='Enter')submit($('typed').value)});
 $('add').onclick=()=>{let r=addTask($('task').value);if(r){bubble(r,'alex');say(r);$('task').value=''}};
-$('save').onclick=()=>{let n=$('note').value.trim();if(n){notes.push(n);put('alex_notes',notes);$('note').value='';render();bubble('ठीक है, मैंने यह बात इस ब्राउज़र में सेव कर ली।','alex');say('ठीक है, मैंने यह बात याद रख ली।')}};
+$('save').onclick=()=>{let n=$('note').value.trim();if(n){notes.push(n);put('alex_notes',notes);syncAlex("NOTES",n);$('note').value='';render();bubble('ठीक है, मैंने यह बात इस ब्राउज़र में सेव कर ली।','alex');say('ठीक है, मैंने यह बात याद रख ली।')}};
 render();
 let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
