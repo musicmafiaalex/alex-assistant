@@ -44,6 +44,19 @@ function say(t){
  const preferred=hindi.find(v=>maleHints.test(v.name)) || hindi[0];
  if(preferred) u.voice=preferred;
  speechSynthesis.speak(u);
+}const ALEX_API = "https://script.google.com/macros/s/AKfycbxU-aQvb88eTy3Y4PGa7onaEsVLiVHuFClONsZsjnlT0w1HLu6GbQz4T6oHW8YGd1uuTw/exec";
+
+function syncAlex(section,item){
+fetch(ALEX_API,{
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"text/plain;charset=utf-8"},
+body:JSON.stringify({
+action:"add",
+section:section,
+item:item
+})
+});
 }
 function bubble(t,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
 function render(){ $('tasks').innerHTML=''; if(!tasks.length){$('tasks').textContent='अभी कोई काम सेव नहीं है।';} tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='tasks';let s=document.createElement('span');s.textContent=(t.done?'✓ ':'• ')+t.text;let b=document.createElement('button');b.textContent=t.done?'हटाएँ':'पूरा';b.onclick=()=>{if(t.done)tasks.splice(i,1);else t.done=true;put('alex_tasks',tasks);render()};d.append(s,b);$('tasks').append(d)});$('memory').textContent=notes.length?notes.map((n,i)=>(i+1)+'. '+n).join(' | '):'अभी कोई निजी नोट सेव नहीं है।'}
