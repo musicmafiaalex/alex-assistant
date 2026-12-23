@@ -44,7 +44,7 @@ function say(t){
  const preferred=hindi.find(v=>maleHints.test(v.name)) || hindi[0];
  if(preferred) u.voice=preferred;
  speechSynthesis.speak(u);
-}const ALEX_API = "https://script.google.com/macros/s/AKfycbxU-aQvb88eTy3Y4PGa7onaEsVLiVHuFClONsZsjnlT0w1HLu6GbQz4T6oHW8YGd1uuTw/exec";
+}const ALEX_API = "https://script.google.com/macros/s/AKfycbwaDtMYEuVXHnhWFVKWEydD8mfRILuLjUvwjX3wzqoKKWahM6hxeszWfsfZwikKeoNChQ/exec";
 
 function syncAlex(section,item){
 fetch(ALEX_API,{
