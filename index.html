@@ -22,8 +22,8 @@ button,input{font:inherit}button{border:1px solid var(--line);background:#102944
 <header class="top"><div class="eyebrow">PERSONAL AI ASSISTANT · PROTOTYPE</div><div class="logo">ALEX</div><div class="sub">Hindi Voice · Local Memory · Work Notes</div></header>
 <div class="orbwrap"><div class="orb" id="orb"><div class="mic">🎙️</div></div></div>
 <div class="controls"><button class="primary" id="listen">🎤 बोलकर बात करें</button><button id="stop">आवाज़ रोकें</button></div>
-<div class="status" id="status">तैयार हूँ। माइक दबाकर बोलें।</div>
-<section class="card"><h2>बातचीत</h2><div class="chat" id="chat"><div class="msg alex">नमस्ते! मैं ALEX का शुरुआती मुफ्त prototype हूँ। आप मुझसे काम नोट करने, कामों की सूची देखने और सेव की गई जानकारी पूछने के लिए बोल सकते हैं।</div></div><div class="row" style="margin-top:12px"><input id="typed" placeholder="यहाँ लिखें…"><button class="primary" id="send">भेजें</button></div></section>
+<div class="status" id="status">तैयार हूँ। माइक दबाकर बोलें।</div><div class="small" id="voiceHelp" style="text-align:center;margin:-4px 0 10px">अगर सीधा Voice Input उपलब्ध न हो, तो लिखने वाले बॉक्स में टैप करके iPhone keyboard का 🎙️ Dictation इस्तेमाल करें।</div>
+<section class="card"><h2>बातचीत</h2><div class="chat" id="chat"><div class="msg alex">नमस्ते! मैं ALEX का शुरुआती मुफ्त prototype हूँ। आप मुझसे काम नोट करने, कामों की सूची देखने और सेव की गई जानकारी पूछने के लिए बोल सकते हैं।</div></div><div class="row" style="margin-top:12px"><input id="typed" placeholder="यहाँ लिखें…"><button class="primary" id="send">भेजें</button></div><div class="small" style="margin-top:8px">आवाज़ से लिखने के लिए: ऊपर बॉक्स दबाएँ, फिर iPhone keyboard पर 🎙️ दबाएँ।</div></section>
 <section class="card"><h2>काम / रिमाइंडर नोट करें</h2><div class="row"><input id="task" placeholder="जैसे: राहुल से ₹2000 पेमेंट लेना"><button class="primary" id="add">जोड़ें</button></div><div id="tasks" style="margin-top:10px"></div></section>
 <section class="card"><h2>मेरी लोकल मेमोरी</h2><div class="small" id="memory">इस prototype में जो नोट सेव होंगे, वे इसी ब्राउज़र के इस डिवाइस में रहेंगे।</div><div class="row" style="margin-top:10px"><input id="note" placeholder="ALEX को याद रखने के लिए कुछ लिखें"><button id="save">याद रखो</button></div></section>
 <section class="card"><h2>यह prototype क्या कर सकता है?</h2><div><span class="pill">Voice input (browser support पर)</span><span class="pill">हिंदी में बोलकर जवाब</span><span class="pill">काम सेव / पूरा</span><span class="pill">लोकल मेमोरी</span></div><p class="small">सीमाएँ: यह अभी पूर्ण AI मॉडल से जुड़ा नहीं है। इसलिए सामान्य ज्ञान के हर सवाल का जवाब नहीं दे सकता, अपने-आप बैकग्राउंड में निगरानी या notification नहीं भेजता, और डेटा Google Sheets / Calendar से sync नहीं होता। iPhone Safari में voice recognition उपलब्ध न हो तो टाइप करके इस्तेमाल करें।</p></section>
@@ -33,7 +33,18 @@ const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let tasks=get('alex_tasks',[]),notes=get('alex_notes',[]);
-function say(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=1; speechSynthesis.speak(u)}
+function say(t){
+ if(!('speechSynthesis' in window)) return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);
+ u.lang='hi-IN'; u.rate=0.92; u.pitch=0.82;
+ const voices=speechSynthesis.getVoices();
+ const hindi=voices.filter(v=>/^hi(-|_)/i.test(v.lang));
+ const maleHints=/male|man|hemant|ravi|amit|arjun|rahul/i;
+ const preferred=hindi.find(v=>maleHints.test(v.name)) || hindi[0];
+ if(preferred) u.voice=preferred;
+ speechSynthesis.speak(u);
+}
 function bubble(t,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
 function render(){ $('tasks').innerHTML=''; if(!tasks.length){$('tasks').textContent='अभी कोई काम सेव नहीं है।';} tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='tasks';let s=document.createElement('span');s.textContent=(t.done?'✓ ':'• ')+t.text;let b=document.createElement('button');b.textContent=t.done?'हटाएँ':'पूरा';b.onclick=()=>{if(t.done)tasks.splice(i,1);else t.done=true;put('alex_tasks',tasks);render()};d.append(s,b);$('tasks').append(d)});$('memory').textContent=notes.length?notes.map((n,i)=>(i+1)+'. '+n).join(' | '):'अभी कोई निजी नोट सेव नहीं है।'}
 function addTask(t){if(!t.trim())return;tasks.push({text:t.trim(),done:false});put('alex_tasks',tasks);render();return 'ठीक है, मैंने यह काम इस फोन के ALEX में सेव कर लिया: '+t}
@@ -50,8 +61,21 @@ $('add').onclick=()=>{let r=addTask($('task').value);if(r){bubble(r,'alex');say(
 $('save').onclick=()=>{let n=$('note').value.trim();if(n){notes.push(n);put('alex_notes',notes);$('note').value='';render();bubble('ठीक है, मैंने यह बात इस ब्राउज़र में सेव कर ली।','alex');say('ठीक है, मैंने यह बात याद रख ली।')}};
 render();
 let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>{$('status').textContent='सुन रहा हूँ…';$('orb').classList.add('listening')};rec.onend=()=>{$('status').textContent='तैयार हूँ।';$('orb').classList.remove('listening')};rec.onerror=e=>$('status').textContent='माइक समस्या: '+e.error+'। टाइप करके भी इस्तेमाल कर सकते हैं।';rec.onresult=e=>{let t=e.results[0][0].transcript;submit(t)}}
-$('listen').onclick=()=>{if(!rec){$('status').textContent='इस ब्राउज़र में Voice Input उपलब्ध नहीं है। टाइप करके इस्तेमाल करें।';return}try{rec.start()}catch(e){$('status').textContent='माइक पहले से चालू है।'}};
+if(SR){
+ rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onstart=()=>{$('status').textContent='सुन रहा हूँ…';$('orb').classList.add('listening')};
+ rec.onend=()=>{$('status').textContent='तैयार हूँ।';$('orb').classList.remove('listening')};
+ rec.onerror=e=>{$('status').textContent='Voice Input उपलब्ध नहीं हुआ ('+e.error+')। नीचे बॉक्स में iPhone keyboard का 🎙️ दबाएँ।';$('orb').classList.remove('listening')};
+ rec.onresult=e=>{let t=e.results[0][0].transcript;submit(t)};
+}
+$('listen').onclick=()=>{
+ if(!rec){
+  $('status').textContent='इस iPhone ब्राउज़र में ALEX का direct Voice Recognition उपलब्ध नहीं है। नीचे लिखने वाले बॉक्स पर टैप करके keyboard का 🎙️ Dictation दबाएँ।';
+  $('typed').focus();
+  return;
+ }
+ try{rec.start()}catch(e){$('status').textContent='माइक पहले से चालू है या अनुमति उपलब्ध नहीं है।'}
+};
 $('stop').onclick=()=>{if(rec)rec.stop();if('speechSynthesis'in window)speechSynthesis.cancel();$('status').textContent='आवाज़ रोक दी गई।'};
 </script>
 <script>
