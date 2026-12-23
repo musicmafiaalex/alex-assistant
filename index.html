@@ -61,13 +61,38 @@ item:item
 function bubble(t,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
 function render(){ $('tasks').innerHTML=''; if(!tasks.length){$('tasks').textContent='अभी कोई काम सेव नहीं है।';} tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='tasks';let s=document.createElement('span');s.textContent=(t.done?'✓ ':'• ')+t.text;let b=document.createElement('button');b.textContent=t.done?'हटाएँ':'पूरा';b.onclick=()=>{if(t.done)tasks.splice(i,1);else t.done=true;put('alex_tasks',tasks);render()};d.append(s,b);$('tasks').append(d)});$('memory').textContent=notes.length?notes.map((n,i)=>(i+1)+'. '+n).join(' | '):'अभी कोई निजी नोट सेव नहीं है।'}
 function addTask(t){if(!t.trim())return;tasks.push({text:t.trim(),done:false});put('alex_tasks',tasks);syncAlex("TASKS",{text:t.trim(),done:false});render();return 'ठीक है, मैंने यह काम इस फोन के ALEX में सेव कर लिया: '+t}
-function answer(q){let x=q.toLowerCase().trim(),r='';
-if(/काम|task|schedule|शेड्यूल|बाकी/.test(x)){r=tasks.length?'आपके सेव किए हुए काम: '+tasks.filter(t=>!t.done).map(t=>t.text).join('। '):'अभी कोई काम सेव नहीं है।';}
-else if(/याद|memory|क्या पता|नोट/.test(x)){r=notes.length?'मुझे ये बातें याद हैं: '+notes.join('। '):'अभी कोई नोट सेव नहीं है।';}
-else if(/नमस्ते|हेलो|hello|hi/.test(x)){r='नमस्ते! बताइए, आज क्या काम करना है?';}
-else if(/मदद|help|क्या कर/.test(x)){r='आप कह सकते हैं: नया काम जोड़ो, मेरे काम बताओ, या यह बात याद रखो।';}
-else {let m=x.match(/(?:काम जोड़ो|याद दिलाना|remind me|add task)\s*(.*)/i); if(m&&m[1])r=addTask(m[1]);else r='मैंने आपकी बात सुनी। इस शुरुआती prototype में मैं अभी कामों की सूची और सेव किए नोट संभाल सकता हूँ। सामान्य AI जवाबों के लिए बाद में AI सेवा जोड़नी होगी।';}
-bubble(r,'alex');say(r)}
+function answer(q){
+let x=q.toLowerCase().trim(),r='';
+
+if(/कितने.*काम|pending|बाकी काम|काम.*बचे/.test(x)){
+let p=tasks.filter(t=>!t.done);
+r=p.length
+? `आपके कुल ${p.length} काम Pending हैं: ${p.map(t=>t.text).join('। ')}`
+: 'बहुत बढ़िया! अभी आपका कोई काम Pending नहीं है।';
+}
+else if(/काम|task|schedule|शेड्यूल|बाकी/.test(x)){
+r=tasks.length
+? 'आपके सेव किए हुए काम: '+tasks.filter(t=>!t.done).map(t=>t.text).join('। ')
+: 'अभी कोई काम सेव नहीं है।';
+}
+else if(/याद|memory|क्या पता|नोट/.test(x)){
+r=notes.length?'मुझे ये बातें याद हैं: '+notes.join('। '):'अभी कोई नोट सेव नहीं है।';
+}
+else if(/नमस्ते|हेलो|hello|hi/.test(x)){
+r='नमस्ते सर! बताइए, आज क्या काम करना है?';
+}
+else if(/मदद|help|क्या कर/.test(x)){
+r='आप मुझसे Pending काम, सेव किए नोट और नए कामों के बारे में पूछ सकते हैं।';
+}
+else {
+let m=x.match(/(?:काम जोड़ो|याद दिलाना|remind me|add task)\s*(.*)/i);
+if(m&&m[1]) addTask(m[1]);
+r=m&&m[1]?'ठीक है सर, काम सेव कर दिया।':'सर, मैं अभी इस सवाल का जवाब नहीं समझ पाया।';
+}
+bubble(r,'alex');
+say(r);
+}
+
 function submit(q){if(!q.trim())return;bubble(q,'you');answer(q);$('typed').value=''}
 $('send').onclick=()=>submit($('typed').value);$('typed').addEventListener('keydown',e=>{if(e.key==='Enter')submit($('typed').value)});
 $('add').onclick=()=>{let r=addTask($('task').value);if(r){bubble(r,'alex');say(r);$('task').value=''}};
