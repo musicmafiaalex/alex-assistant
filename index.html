@@ -93,7 +93,7 @@ r='सर, बताइए क्या याद रखना है?';
 else if(/याद|memory|क्या पता|कितना payment|कितने पैसे|rahul.*payment|payment.*rahul/i.test(x)){
 let found=notes.filter(n=>/rahul/i.test(typeof n==="string"?n:n.text||""));
 r=found.length
-'सर, Memory में यह जानकारी मिली: '+found.map(n=>typeof n==="string"?n:n.text||"").join(' | ')
+? 'सर, Memory में यह जानकारी मिली: '+found.map(n=>typeof n==="string"?n:n.text||"").join(' | ')
 : 'सर, Rahul के payment की जानकारी Memory में नहीं मिली।';
 }
 else if(/नमस्ते|हेलो|hello|hi/.test(x)){
