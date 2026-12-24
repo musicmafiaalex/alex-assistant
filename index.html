@@ -79,8 +79,19 @@ r=tasks.length
 ? 'आपके सेव किए हुए काम: '+tasks.filter(t=>!t.done).map(t=>t.text).join('। ')
 : 'अभी कोई काम सेव नहीं है।';
 }
-else if(/याद|memory|क्या पता|नोट/.test(x)){
-r=notes.length?'मुझे ये बातें याद हैं: '+notes.join('। '):'अभी कोई नोट सेव नहीं है।';
+else if(/^(नोट|note|याद रखो|save memory)\s*[:：]?\s*/i.test(x)){
+let n=x.replace(/^(नोट|note|याद रखो|save memory)\s*[:：]?\s*/i,'').trim();
+if(n){
+notes.push(n);
+put('alex_notes',notes);
+syncAlex("NOTES",{text:n});
+r='ठीक है सर, मैंने यह बात Memory में सेव कर ली: '+n;
+}else{
+r='सर, बताइए क्या याद रखना है?';
+}
+}
+else if(/याद|memory|क्या पता/.test(x)){
+r=notes.length?'मुझे ये बातें याद हैं: '+notes.join(' | '):'अभी कोई नोट सेव नहीं है';
 }
 else if(/नमस्ते|हेलो|hello|hi/.test(x)){
 r='नमस्ते सर! बताइए, आज क्या काम करना है?';
