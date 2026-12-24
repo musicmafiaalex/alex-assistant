@@ -90,11 +90,14 @@ r='ठीक है सर, मैंने यह बात Memory में �
 r='सर, बताइए क्या याद रखना है?';
 }
 }
-else if(/याद|memory|क्या पता|कितना payment|कितने पैसे|rahul.*payment|payment.*rahul/i.test(x)){
-let found=notes.filter(n=>/rahul/i.test(typeof n==="string"?n:n.text||""));
+else if(/याद|memory|क्या पता|कितना|कितने|payment|पैसे|भुगतान|rahul/i.test(x)){
+let found=notes.filter(n=>{
+let s=(typeof n==="string"?n:n.text||"").toLowerCase();
+return /rahul/i.test(x)?s.includes("rahul"):true;
+});
 r=found.length
-? 'सर, Memory में यह जानकारी मिली: '+found.map(n=>typeof n==="string"?n:n.text||"").join(' | ')
-: 'सर, Rahul के payment की जानकारी Memory में नहीं मिली।';
+? "सर, Memory में यह जानकारी मिली: "+found.map(n=>typeof n==="string"?n:n.text||"").join(" | ")
+: "सर, Memory में Rahul के भुगतान की जानकारी नहीं मिली।";
 }
 else if(/नमस्ते|हेलो|hello|hi/.test(x)){
 r='नमस्ते सर! बताइए, आज क्या काम करना है?';
