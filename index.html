@@ -96,7 +96,7 @@ r=m&&m[1]?'ठीक है सर, काम सेव कर दिया।':
 bubble(r,'alex');
 say(r);
 }
-
+  
 function submit(q){if(!q.trim())return;bubble(q,'you');answer(q);$('typed').value=''}
 $('send').onclick=()=>submit($('typed').value);$('typed').addEventListener('keydown',e=>{if(e.key==='Enter')submit($('typed').value)});
 $('add').onclick=()=>{let r=addTask($('task').value);if(r){bubble(r,'alex');say(r);$('task').value=''}};
