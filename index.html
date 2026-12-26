@@ -128,23 +128,73 @@ $('send').onclick=()=>submit($('typed').value);$('typed').addEventListener('keyd
 $('add').onclick=()=>{let r=addTask($('task').value);if(r){bubble(r,'alex');say(r);$('task').value=''}};
 $('save').onclick=()=>{let n=$('note').value.trim();if(n){notes.push(n);put('alex_notes',notes);syncAlex("NOTES",n);$('note').value='';render();bubble('ठीक है, मैंने यह बात इस ब्राउज़र में सेव कर ली।','alex');say('ठीक है, मैंने यह बात याद रख ली।')}};
 render();
-let rec=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
- rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;
- rec.onstart=()=>{$('status').textContent='सुन रहा हूँ…';$('orb').classList.add('listening')};
- rec.onend=()=>{$('status').textContent='तैयार हूँ।';$('orb').classList.remove('listening')};
- rec.onerror=e=>{$('status').textContent='Voice Input उपलब्ध नहीं हुआ ('+e.error+')। नीचे बॉक्स में iPhone keyboard का 🎙️ दबाएँ।';$('orb').classList.remove('listening')};
- rec.onresult=e=>{let t=e.results[0][0].transcript;submit(t)};
-}
-$('listen').onclick=()=>{
- if(!rec){
-  $('status').textContent='इस iPhone ब्राउज़र में ALEX का direct Voice Recognition उपलब्ध नहीं है। नीचे लिखने वाले बॉक्स पर टैप करके keyboard का 🎙️ Dictation दबाएँ।';
-  $('typed').focus();
-  return;
- }
- try{rec.start()}catch(e){$('status').textContent='माइक पहले से चालू है या अनुमति उपलब्ध नहीं है।'}
+let rec = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SR) {
+rec = new SR();
+rec.lang = 'hi-IN';
+rec.interimResults = true;
+rec.continuous = false;
+rec.maxAlternatives = 1;
+
+rec.onstart = () => {
+$('status').textContent = 'सुन रहा हूँ…';
+$('orb').classList.add('listening');
 };
-$('stop').onclick=()=>{if(rec)rec.stop();if('speechSynthesis'in window)speechSynthesis.cancel();$('status').textContent='आवाज़ रोक दी गई।'};
+
+rec.onresult = (e) => {
+let t = '';
+
+for (let i = 0; i < e.results.length; i++) {
+t += e.results[i][0].transcript;
+}
+
+$('typed').value = t.trim();
+$('status').textContent = 'टेक्स्ट आ गया। अब भेजें दबाएँ।';
+};
+
+rec.onerror = (e) => {
+$('status').textContent = 'Voice Error: ' + e.error;
+$('orb').classList.remove('listening');
+};
+
+rec.onend = () => {
+$('orb').classList.remove('listening');
+
+if (!$('typed').value.trim()) {
+$('status').textContent = 'आवाज़ का टेक्स्ट नहीं मिला।';
+}
+};
+}
+
+$('listen').onclick = () => {
+if (!rec) {
+$('status').textContent =
+'Direct Voice Recognition उपलब्ध नहीं है। Keyboard Dictation इस्तेमाल करें।';
+$('typed').focus();
+return;
+}
+
+try {
+rec.start();
+} catch (e) {
+$('status').textContent = 'माइक पहले से चालू है।';
+}
+};
+
+$('stop').onclick = () => {
+if (rec) rec.stop();
+
+if ('speechSynthesis' in window) {
+speechSynthesis.cancel();
+}
+
+$('orb').classList.remove('listening');
+$('status').textContent = 'आवाज़ रोक दी गई।';
+};
+
+
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
